@@ -5,6 +5,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { PRACTICE_VIDEO, type Trick } from './tricks'
 import { formatTime, scoreOfTrick, type ModeConfig } from './config'
 import { trickNames, type Dict, type Lang } from './i18n'
+import { beepCountIn, beepEnd, beepStart, beepTick, primeAudio } from './sounds'
+
+const MUTED_STORAGE_KEY = 'kwc2026-practice-muted'
 
 /** 練習視窗可切換的回合；count 為該回合已選招數（0 招不能練） */
 export type PracticeRound = { index: number; label: string; count: number }
@@ -39,9 +42,41 @@ const PracticeOverlay = ({
   const [usedMs, setUsedMs] = useState(0)
   const [done, setDone] = useState<boolean[]>(() => tricks.map(() => false))
   const [showVideo, setShowVideo] = useState(false)
+  // 倒數 321：3 → 2 → 1 → 0（0 為「開始」提示音的瞬間），null 代表沒有在倒數
+  const [leadIn, setLeadIn] = useState<number | null>(null)
+  const [muted, setMuted] = useState(false)
 
   const lastTickRef = useRef(0)
   const rafRef = useRef(0)
+  // 最後 5 秒逐秒提示音用：記住上一次已提示的整數秒
+  const tickSecRef = useRef<number | null>(null)
+  // 在計時 effect 內讀取，避免 muted 改變時重啟計時
+  const mutedRef = useRef(muted)
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
+
+  // 掛載後讀取靜音偏好
+  useEffect(() => {
+    try {
+      setMuted(window.localStorage.getItem(MUTED_STORAGE_KEY) === '1')
+    } catch {
+      // 無痕模式忽略
+    }
+  }, [])
+
+  const toggleMuted = () => {
+    primeAudio()
+    setMuted(prev => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(MUTED_STORAGE_KEY, next ? '1' : '0')
+      } catch {
+        // 忽略
+      }
+      return next
+    })
+  }
 
   // 決賽必須照順序完成
   const sequential = mode.fixedSlots === null
@@ -49,9 +84,11 @@ const PracticeOverlay = ({
   const reset = useCallback(() => {
     setRemaining(totalMs)
     setRunning(false)
+    setLeadIn(null)
     setFinished(false)
     setUsedMs(0)
     setDone(tricks.map(() => false))
+    tickSecRef.current = null
   }, [totalMs, tricks])
 
   // 每次開啟練習、或切換回合（tricks 換一批）都重新開始
@@ -94,8 +131,42 @@ const PracticeOverlay = ({
       setRunning(false)
       setFinished(true)
       setUsedMs(totalMs)
+      if (!mutedRef.current) beepEnd()
     }
   }, [remaining, running, totalMs])
+
+  // 倒數 321：每一秒一下低音短音，數到 0 時高音長音並正式開始計時
+  useEffect(() => {
+    if (leadIn === null) return
+    if (leadIn <= 0) {
+      if (!mutedRef.current) beepStart()
+      const id = setTimeout(() => {
+        setLeadIn(null)
+        setRunning(true)
+      }, 400)
+      return () => clearTimeout(id)
+    }
+    if (!mutedRef.current) beepCountIn()
+    const id = setTimeout(() => setLeadIn(v => (v === null ? null : v - 1)), 1000)
+    return () => clearTimeout(id)
+  }, [leadIn])
+
+  // 最後 5 秒：每跨過一整秒就一下高音短音（時間到的長音由上面處理）
+  useEffect(() => {
+    if (!running) {
+      tickSecRef.current = null
+      return
+    }
+    const sec = Math.ceil(remaining / 1000)
+    if (tickSecRef.current === null) {
+      tickSecRef.current = sec
+      return
+    }
+    if (sec < tickSecRef.current) {
+      tickSecRef.current = sec
+      if (sec >= 1 && sec <= 5 && !mutedRef.current) beepTick()
+    }
+  }, [remaining, running])
 
   const doneCount = done.filter(Boolean).length
   const gained = tricks.reduce((sum, trick, i) => sum + (done[i] ? scoreOfTrick(trick, mode) : 0), 0)
@@ -112,7 +183,10 @@ const PracticeOverlay = ({
 
   // 切到影片模式時，改由影片負責計時，暫停內建倒數
   useEffect(() => {
-    if (showVideo) setRunning(false)
+    if (showVideo) {
+      setRunning(false)
+      setLeadIn(null)
+    }
   }, [showVideo])
 
   const firstUndone = done.findIndex(d => !d)
@@ -126,8 +200,24 @@ const PracticeOverlay = ({
 
   const toggle = (i: number) => {
     if (!canToggle(i)) return
+    primeAudio()
     setDone(prev => prev.map((d, idx) => (idx === i ? !d : d)))
-    if (!running && !finished && !showVideo) setRunning(true)
+    if (!running && !finished && !showVideo && leadIn === null) setRunning(true)
+  }
+
+  // 倒數中或計時中都算「進行中」，此時主按鈕做為暫停 / 取消
+  const timerActive = running || leadIn !== null
+
+  // 主按鈕：從滿血開始時先跑 321 倒數，其餘（暫停後繼續）直接計時
+  const handleStartPause = () => {
+    if (timerActive) {
+      setRunning(false)
+      setLeadIn(null)
+      return
+    }
+    primeAudio()
+    if (remaining === totalMs && !finished) setLeadIn(3)
+    else setRunning(true)
   }
 
   const urgent = remaining <= 30000 && remaining > 0 && !finished
@@ -195,6 +285,20 @@ const PracticeOverlay = ({
             <div className="shrink-0 flex items-center gap-2">
               <button
                 type="button"
+                onClick={toggleMuted}
+                aria-pressed={!muted}
+                aria-label={muted ? t.soundOff : t.soundOn}
+                title={muted ? t.soundOff : t.soundOn}
+                className={`size-9 inline-flex justify-center items-center rounded-full border transition-colors ${
+                  muted
+                    ? 'border-gray-300 dark:border-neutral-700 text-gray-400 dark:text-neutral-500 hover:bg-gray-100 dark:hover:bg-neutral-800'
+                    : 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10'
+                }`}
+              >
+                <i className={`bi ${muted ? 'bi-volume-mute' : 'bi-volume-up'}`}></i>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowVideo(v => !v)}
                 className={`py-1.5 px-3 text-sm rounded-lg border transition-colors ${
                   showVideo
@@ -245,27 +349,34 @@ const PracticeOverlay = ({
             ) : (
               <div className="px-4 pt-4 text-center">
                 <motion.p
+                  key={leadIn !== null && leadIn > 0 ? `lead-${leadIn}` : 'time'}
                   className={`font-mono font-bold leading-none ${
-                    finished ? 'text-gray-400 dark:text-neutral-500' : urgent ? 'text-red-500' : 'text-gray-800 dark:text-white'
+                    leadIn !== null && leadIn > 0
+                      ? 'text-blue-600 dark:text-blue-400'
+                      : finished
+                        ? 'text-gray-400 dark:text-neutral-500'
+                        : urgent
+                          ? 'text-red-500'
+                          : 'text-gray-800 dark:text-white'
                   }`}
                   style={{ fontSize: 'clamp(2.5rem, 14vw, 5rem)' }}
                   animate={urgent && running ? { scale: [1, 1.04, 1] } : { scale: 1 }}
                   transition={urgent && running ? { repeat: Infinity, duration: 0.6 } : { duration: 0.2 }}
                 >
-                  {formatTime(remaining)}
+                  {leadIn !== null && leadIn > 0 ? leadIn : formatTime(remaining)}
                 </motion.p>
 
                 <div className="mt-3 flex items-center justify-center gap-2">
                   {!finished && (
                     <button
                       type="button"
-                      onClick={() => setRunning(r => !r)}
+                      onClick={handleStartPause}
                       className={`py-2 px-6 text-base font-semibold rounded-xl text-white transition-colors ${
-                        running ? 'bg-amber-500 hover:bg-amber-600' : 'bg-blue-600 hover:bg-blue-700'
+                        timerActive ? 'bg-amber-500 hover:bg-amber-600' : 'bg-blue-600 hover:bg-blue-700'
                       }`}
                     >
-                      <i className={`bi ${running ? 'bi-pause-fill' : 'bi-play-fill'} mr-1`}></i>
-                      {running ? t.pause : remaining === totalMs ? t.start : t.resume}
+                      <i className={`bi ${timerActive ? 'bi-pause-fill' : 'bi-play-fill'} mr-1`}></i>
+                      {timerActive ? t.pause : remaining === totalMs ? t.start : t.resume}
                     </button>
                   )}
                   <button

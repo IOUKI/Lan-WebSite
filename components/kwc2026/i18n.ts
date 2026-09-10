@@ -124,6 +124,8 @@ const zh = {
   allDoneWithTime: (time: string, score: number) => `全部完成！用時 ${time}，得分 ${score} 分`,
   timeUp: (count: number, score: number) => `時間到，完成 ${count} 招、得分 ${score} 分`,
   sequentialHint: '決賽需依序完成，只能點選目前這一招',
+  soundOn: '提示音開啟',
+  soundOff: '提示音關閉',
 }
 
 export type Dict = typeof zh
@@ -239,6 +241,8 @@ const en: Dict = {
   allDoneWithTime: (time, score) => `All done in ${time}! Score ${score}`,
   timeUp: (count, score) => `Time's up — ${count} tricks landed, score ${score}`,
   sequentialHint: 'The final must be landed in order — only the current trick can be tapped',
+  soundOn: 'Beeps on',
+  soundOff: 'Beeps off',
 }
 
 const ja: Dict = {
@@ -352,6 +356,8 @@ const ja: Dict = {
   allDoneWithTime: (time, score) => `全技完了！タイム ${time}、得点 ${score} 点`,
   timeUp: (count, score) => `時間切れ — ${count} 技成功、得点 ${score} 点`,
   sequentialHint: '決勝は順番どおりに成功させる必要があり、現在の技のみタップできます',
+  soundOn: '音あり',
+  soundOff: '音なし',
 }
 
 export const DICT: Record<Lang, Dict> = { zh, en, ja }
