@@ -245,6 +245,8 @@ const PracticeOverlay = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          // 手機需在使用者手勢中解鎖音訊，這裡在第一次觸碰畫面就先解鎖
+          onPointerDown={primeAudio}
         >
           {/* 頂部：模式 + 回合切換 + 關閉 */}
           <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-200 dark:border-neutral-800">

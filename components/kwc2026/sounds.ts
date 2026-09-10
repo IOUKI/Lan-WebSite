@@ -6,6 +6,7 @@
 'use client'
 
 let audioCtx: AudioContext | null = null
+let unlocked = false
 
 const getCtx = (): AudioContext | null => {
   if (typeof window === 'undefined') return null
@@ -17,17 +18,44 @@ const getCtx = (): AudioContext | null => {
   return audioCtx
 }
 
-/** 在使用者點擊等互動時呼叫，喚醒行動裝置上被瀏覽器暫停的音訊 */
+/** iOS 16.4+：把音訊工作階段設為 playback，讓提示音能穿透手機的靜音開關 */
+const setPlaybackSession = () => {
+  try {
+    const nav = navigator as Navigator & { audioSession?: { type: string } }
+    if (nav.audioSession) nav.audioSession.type = 'playback'
+  } catch {
+    // 不支援就略過
+  }
+}
+
+/**
+ * 在使用者互動（點擊、觸控）當下呼叫，喚醒並解鎖行動瀏覽器的音訊。
+ * iOS / 部分 Android 要求 AudioContext 必須在手勢中 resume，且需先播一次
+ * 無聲音源才算完整解鎖，之後用 setTimeout 排程的提示音才會有聲音。
+ */
 export const primeAudio = () => {
   const ac = getCtx()
-  if (ac && ac.state === 'suspended') void ac.resume()
+  if (!ac) return
+  setPlaybackSession()
+  if (ac.state !== 'running') void ac.resume()
+  if (!unlocked) {
+    try {
+      const src = ac.createBufferSource()
+      src.buffer = ac.createBuffer(1, 1, 22050)
+      src.connect(ac.destination)
+      src.start(0)
+      unlocked = true
+    } catch {
+      // 忽略
+    }
+  }
 }
 
 /** 播一個純音；freq 為頻率(Hz)，durationSec 為長度(秒) */
 const tone = (freq: number, durationSec: number) => {
   const ac = getCtx()
   if (!ac) return
-  if (ac.state === 'suspended') void ac.resume()
+  if (ac.state !== 'running') void ac.resume()
 
   const start = ac.currentTime
   const end = start + durationSec
