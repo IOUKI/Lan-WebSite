@@ -2,8 +2,12 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import ParticleBackground from '@/components/ParticleBackground'
+import PixelWaves from '@/components/profile/PixelWaves'
+import PixelIcon from '@/components/profile/PixelIcon'
+import SlamCard from '@/components/profile/SlamCard'
+import Toolbox from '@/components/profile/Toolbox'
+import SocialLinks, { type SocialKey } from '@/components/profile/SocialLinks'
+import { FORK_ICON, STAR_ICON } from '@/components/profile/pixelIcons'
 
 interface GitHubUser {
   login: string
@@ -29,11 +33,11 @@ interface GitHubRepo {
 
 const GITHUB_USERNAME = 'IOUKI'
 
-const SOCIAL_LINKS = [
-  { icon: 'bi-github', url: `https://github.com/${GITHUB_USERNAME}`, label: 'GitHub' },
-  { icon: 'bi-instagram', url: 'https://www.instagram.com/lan_bluendama/', label: 'Instagram' },
-  { icon: 'bi-linkedin', url: 'https://tw.linkedin.com/in/%E7%A8%8B%E5%87%B1-%E5%BC%B5-9b971a28b', label: 'LinkedIn' },
-  { icon: 'bi-envelope-fill', url: 'mailto:quw112233456@gmail.com', label: 'Email' },
+const SOCIAL_LINKS: { key: SocialKey; url: string; label: string }[] = [
+  { key: 'github', url: `https://github.com/${GITHUB_USERNAME}`, label: 'GitHub' },
+  { key: 'instagram', url: 'https://www.instagram.com/lan_bluendama/', label: 'Instagram' },
+  { key: 'linkedin', url: 'https://tw.linkedin.com/in/%E7%A8%8B%E5%87%B1-%E5%BC%B5-9b971a28b', label: 'LinkedIn' },
+  { key: 'email', url: 'mailto:quw112233456@gmail.com', label: 'Email' },
 ]
 
 const LANGUAGE_COLORS: Record<string, string> = {
@@ -50,14 +54,10 @@ const LANGUAGE_COLORS: Record<string, string> = {
   Shell: '#89e051',
 }
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: 'easeOut' },
-  }),
-}
+const KENDAMA_TOOLS = [
+  { title: '2026 TKO', href: '/kendamaTools/2026TKO', description: '2026 TKO 指定賽練習' },
+  { title: '2025 South Jam', href: '/kendamaTools/2025SouthJam', description: '2025南方指定賽練習' },
+]
 
 const ProfileHomePage = () => {
   const [user, setUser] = useState<GitHubUser | null>(null)
@@ -85,233 +85,109 @@ const ProfileHomePage = () => {
   return (
     <div className="relative">
       {/* Hero Section */}
-      <section className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <ParticleBackground />
-        </div>
-        <div className="relative z-10 flex flex-col items-center justify-center py-20 px-4">
-          {/* Avatar */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-          >
+      <section className="px-hero-bleed overflow-hidden">
+        <PixelWaves className="px-waves" />
+        <div className="px-hero-content">
+          <div className="px-avatar px-panel">
             {user?.avatar_url ? (
-              <img
-                src={user.avatar_url}
-                alt={user.login}
-                className="w-28 h-28 rounded-full border-4 border-blue-500/50 shadow-lg shadow-blue-500/20"
-              />
+              <img src={user.avatar_url} alt={user.login} />
             ) : (
-              <div className="w-28 h-28 rounded-full bg-gray-300 dark:bg-neutral-700 animate-pulse" />
+              <div className="px-skel h-full w-full" />
             )}
-          </motion.div>
+          </div>
 
-          {/* Name & Bio */}
-          <motion.h1
-            className="mt-5 text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-          >
-            {user?.name || 'Lan'}
-          </motion.h1>
-          <motion.p
-            className="mt-2 text-gray-600 dark:text-neutral-400 text-center max-w-md"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-          >
+          <h1 className="px-hero-name mt-7">{user?.name || 'Lan'}</h1>
+          <p className="px-hero-bio mt-5 max-w-md" style={{ fontSize: '1rem', lineHeight: 1.6 }}>
             {user?.bio || `@${GITHUB_USERNAME}`}
-          </motion.p>
+          </p>
 
-          {/* Stats */}
           {user && (
-            <motion.div
-              className="mt-6 flex gap-8 text-center"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-            >
-              <div>
-                <p className="text-2xl font-bold text-blue-500">{user.public_repos}</p>
-                <p className="text-xs text-gray-500 dark:text-neutral-500">Repos</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-blue-500">{user.followers}</p>
-                <p className="text-xs text-gray-500 dark:text-neutral-500">Followers</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-blue-500">{user.following}</p>
-                <p className="text-xs text-gray-500 dark:text-neutral-500">Following</p>
-              </div>
-            </motion.div>
+            <div className="mt-8 flex gap-4 sm:gap-6">
+              {[
+                { n: user.public_repos, l: 'Repos' },
+                { n: user.followers, l: 'Followers' },
+                { n: user.following, l: 'Following' },
+              ].map((s) => (
+                <div key={s.l} className="px-stat px-panel">
+                  <b>{s.n}</b>
+                  <span>{s.l}</span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </section>
 
       {/* Projects Section */}
-      <section className="mt-12">
-        <motion.h2
-          className="text-2xl font-bold mb-6 flex items-center gap-2"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <i className="bi bi-code-square text-blue-500"></i>
-          近期專案
-        </motion.h2>
+      <section className="mt-16">
+        <h2 className="px-title">近期專案</h2>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-36 rounded-xl bg-gray-100 dark:bg-neutral-800 animate-pulse" />
+              <div key={i} className="px-skel" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {repos.map((repo, i) => (
-              <motion.a
-                key={repo.id}
-                href={repo.html_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block p-5 rounded-xl border border-gray-200 dark:border-neutral-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 bg-white/50 dark:bg-neutral-800/50 backdrop-blur-sm transition-[border-color,box-shadow] duration-300 hover:shadow-lg hover:shadow-blue-500/10"
-                custom={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-              >
-                <div className="flex items-start justify-between">
-                  <h3 className="font-semibold text-blue-600 dark:text-blue-400 group-hover:underline truncate">
-                    {repo.name}
-                  </h3>
-                  <i className="bi bi-box-arrow-up-right text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-                <p className="mt-2 text-sm text-gray-600 dark:text-neutral-400 line-clamp-2">
-                  {repo.description || '沒有描述'}
-                </p>
-                <div className="mt-3 flex items-center gap-4 text-xs text-gray-500 dark:text-neutral-500">
-                  {repo.language && (
-                    <span className="flex items-center gap-1">
-                      <span
-                        className="inline-block w-3 h-3 rounded-full"
-                        style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || '#888' }}
-                      />
-                      {repo.language}
-                    </span>
-                  )}
-                  {repo.stargazers_count > 0 && (
-                    <span className="flex items-center gap-1">
-                      <i className="bi bi-star"></i> {repo.stargazers_count}
-                    </span>
-                  )}
-                  {repo.forks_count > 0 && (
-                    <span className="flex items-center gap-1">
-                      <i className="bi bi-diagram-2"></i> {repo.forks_count}
-                    </span>
-                  )}
-                </div>
-              </motion.a>
+              <SlamCard key={repo.id} from={i % 2 === 0 ? 'left' : 'right'} delay={(i % 2) * 0.08}>
+                <a
+                  href={repo.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-card px-panel px-hover"
+                >
+                  <h3 className="px-card-title">{repo.name}</h3>
+                  <p className="px-muted px-card-desc">{repo.description || '沒有描述'}</p>
+                  <div className="px-meta">
+                    {repo.language && (
+                      <span>
+                        <i className="px-dot" style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || '#888' }} />
+                        {repo.language}
+                      </span>
+                    )}
+                    {repo.stargazers_count > 0 && (
+                      <span>
+                        <PixelIcon rows={STAR_ICON} /> {repo.stargazers_count}
+                      </span>
+                    )}
+                    {repo.forks_count > 0 && (
+                      <span>
+                        <PixelIcon rows={FORK_ICON} /> {repo.forks_count}
+                      </span>
+                    )}
+                  </div>
+                </a>
+              </SlamCard>
             ))}
           </div>
         )}
       </section>
 
       {/* Kendama Tools Section */}
-      <section className="mt-12">
-        <motion.h2
-          className="text-2xl font-bold mb-6 flex items-center gap-2"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <i className="bi bi-joystick text-blue-500"></i>
-          劍玉工具
-        </motion.h2>
+      <section className="mt-16">
+        <h2 className="px-title">劍玉工具</h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[
-            { title: '2026 TKO', href: '/kendamaTools/2026TKO', description: '2026 TKO 指定賽練習' },
-            { title: '2025 South Jam', href: '/kendamaTools/2025SouthJam', description: '2025南方指定賽練習' },
-          ].map((tool, i) => (
-            <motion.div
-              key={tool.href}
-              custom={i}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-            >
-              <Link
-                href={tool.href}
-                className="group block p-5 rounded-xl border border-gray-200 dark:border-neutral-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 bg-white/50 dark:bg-neutral-800/50 backdrop-blur-sm transition-[border-color,box-shadow] duration-300 hover:shadow-lg hover:shadow-blue-500/10"
-              >
-                <div className="flex items-start justify-between">
-                  <h3 className="font-semibold text-blue-600 dark:text-blue-400 group-hover:underline">
-                    {tool.title}
-                  </h3>
-                  <i className="bi bi-arrow-right text-sm text-gray-400 group-hover:translate-x-1 transition-transform" />
-                </div>
-                <p className="mt-2 text-sm text-gray-600 dark:text-neutral-400">
-                  {tool.description}
-                </p>
-              </Link>
-            </motion.div>
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+          {KENDAMA_TOOLS.map((tool, i) => (
+            <SlamCard key={tool.href} from="bottom" delay={i * 0.12}>
+              <Toolbox {...tool} />
+            </SlamCard>
           ))}
         </div>
 
-        <motion.div
-          className="mt-4 text-center"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-        >
-          <Link
-            href="/kendamaTools"
-            className="inline-flex items-center gap-1 text-sm text-blue-500 hover:text-blue-600 hover:underline transition-colors"
-          >
-            查看全部工具 <i className="bi bi-arrow-right"></i>
+        <div className="mt-8 text-center">
+          <Link href="/kendamaTools" className="px-btn px-panel px-hover">
+            查看全部工具 <span aria-hidden="true">&gt;</span>
           </Link>
-        </motion.div>
+        </div>
       </section>
 
       {/* Social Links Section */}
-      <section className="mt-12 mb-8">
-        <motion.h2
-          className="text-2xl font-bold mb-6 flex items-center gap-2"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <i className="bi bi-people text-blue-500"></i>
-          社群連結
-        </motion.h2>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {SOCIAL_LINKS.map((link, i) => (
-            <motion.a
-              key={link.label}
-              href={link.url}
-              target={link.url.startsWith('mailto') ? undefined : '_blank'}
-              rel={link.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-              className="flex flex-col items-center gap-3 p-5 rounded-xl border border-gray-200 dark:border-neutral-700 hover:border-blue-500/50 dark:hover:border-blue-500/50 bg-white/50 dark:bg-neutral-800/50 backdrop-blur-sm transition-[border-color,box-shadow,transform] duration-300 hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1"
-              custom={i}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-            >
-              <i className={`bi ${link.icon} text-3xl text-blue-500`}></i>
-              <span className="text-sm font-medium">{link.label}</span>
-            </motion.a>
-          ))}
-        </div>
+      <section className="mt-16 mb-12">
+        <h2 className="px-title">社群連結</h2>
+        <SocialLinks links={SOCIAL_LINKS} />
       </section>
     </div>
   )

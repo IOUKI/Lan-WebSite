@@ -2,17 +2,26 @@ import React from "react"
 import Link from "next/link"
 import PrelineScript from "@/components/PrelineScript"
 import ThemeSwitcher from "@/components/ThemeSwitcher"
+import localFont from "next/font/local"
+import "./pixel.css"
+
+// Cubic 11 (SIL OFL) — pixel font with Traditional Chinese + Latin glyphs
+const pixelFont = localFont({
+  src: "./fonts/Cubic_11.woff2",
+  variable: "--font-pixel",
+  display: "swap",
+})
 
 export default function ProfileLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div id="px-shake-root" className={`${pixelFont.variable} profile-pixel`} style={{ fontFamily: "var(--font-pixel), ui-monospace, monospace" }}>
       <div className="max-w-[50rem] flex flex-col mx-auto size-full">
         <header className="mb-auto flex flex-wrap sm:justify-start sm:flex-nowrap z-50 w-full text-sm py-4">
           <nav className="w-full px-4 sm:flex sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <div className="flex items-center justify-between">
               <Link href="/profile" scroll={false} className="flex-none text-xl font-semibold focus:outline-none focus:opacity-80">Lan</Link>
               <div className="sm:hidden">
-                <button type="button" className="hs-collapse-toggle relative size-9 flex justify-center items-center border border-white/10 font-medium text-sm rounded-lg hover:bg-white/10 focus:outline-none focus:bg-white/10" id="hs-navbar-cover-page-collapse" aria-expanded="false" aria-controls="hs-navbar-cover-page" aria-label="Toggle navigation" data-hs-collapse="#hs-navbar-cover-page">
+                <button type="button" className="hs-collapse-toggle relative size-9 flex justify-center items-center px-navbtn font-medium text-sm focus:outline-none" id="hs-navbar-cover-page-collapse" aria-expanded="false" aria-controls="hs-navbar-cover-page" aria-label="Toggle navigation" data-hs-collapse="#hs-navbar-cover-page">
                   <svg className="hs-collapse-open:hidden shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" x2="21" y1="6" y2="6" /><line x1="3" x2="21" y1="12" y2="12" /><line x1="3" x2="21" y1="18" y2="18" /></svg>
                   <svg className="hs-collapse-open:block hidden shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                   <span className="sr-only">Toggle navigation</span>
@@ -21,9 +30,9 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
             </div>
             <div id="hs-navbar-cover-page" className="hs-collapse hidden overflow-hidden transition-all duration-300 basis-full grow sm:block" aria-labelledby="hs-navbar-cover-page-collapse">
               <div className="flex flex-col gap-5 mt-5 sm:flex-row sm:items-center sm:justify-end sm:mt-0 sm:ps-5">
-                <Link href="/profile" scroll={false} className="font-medium focus:outline-none hover:underline">首頁</Link>
-                <Link href="/games" scroll={false} className="font-medium focus:outline-none hover:underline">遊戲</Link>
-                <Link href="/kendamaTools" scroll={false} className="font-medium focus:outline-none hover:underline">劍玉</Link>
+                <Link href="/profile" scroll={false} className="font-medium focus:outline-none px-navlink">首頁</Link>
+                <Link href="/games" scroll={false} className="font-medium focus:outline-none px-navlink">遊戲</Link>
+                <Link href="/kendamaTools" scroll={false} className="font-medium focus:outline-none px-navlink">劍玉</Link>
                 <div><ThemeSwitcher /></div>
               </div>
             </div>
@@ -33,7 +42,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
           {children}
         </main>
         <footer className="w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-6 border-t border-gray-200 dark:border-neutral-700">
+          <div className="py-6 px-footer">
             <div className="flex flex-wrap justify-between items-center gap-2">
               <div>
                 <p className="text-xs text-gray-600 dark:text-neutral-400">
@@ -70,6 +79,6 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
         </footer>
       </div>
       <PrelineScript />
-    </>
+    </div>
   )
 }
