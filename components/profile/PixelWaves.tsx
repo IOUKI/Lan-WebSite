@@ -21,7 +21,7 @@ const DARK: Palette = {
 }
 const LIGHT: Palette = {
   sky: ['#7fb0f0', '#99c0f4', '#b2d0f7', '#cadff9', '#e0edfc'],
-  waves: ['#f2f8ff', '#5b92e8', '#3f72cf', '#2c57ad', '#1f4189', '#16316b'],
+  waves: ['#f2f8ff', '#6cc4f5', '#4aa8ea', '#3a92dc', '#2b7ccb', '#1f66b2'],
   spark: '#ffffff',
   star: '#ffffff',
 }

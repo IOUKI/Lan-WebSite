@@ -3,6 +3,7 @@ import Link from "next/link"
 import PrelineScript from "@/components/PrelineScript"
 import ThemeSwitcher from "@/components/ThemeSwitcher"
 import localFont from "next/font/local"
+import UnderwaterScene from "@/components/profile/UnderwaterScene"
 import "./pixel.css"
 
 // Cubic 11 (SIL OFL) — pixel font with Traditional Chinese + Latin glyphs
@@ -15,7 +16,8 @@ const pixelFont = localFont({
 export default function ProfileLayout({ children }: { children: React.ReactNode }) {
   return (
     <div id="px-shake-root" className={`${pixelFont.variable} profile-pixel`} style={{ fontFamily: "var(--font-pixel), ui-monospace, monospace" }}>
-      <div className="max-w-[50rem] flex flex-col mx-auto size-full">
+      <UnderwaterScene />
+      <div className="relative z-10 max-w-[50rem] flex flex-col mx-auto size-full pb-44">
         <header className="mb-auto flex flex-wrap sm:justify-start sm:flex-nowrap z-50 w-full text-sm py-4">
           <nav className="w-full px-4 sm:flex sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <div className="flex items-center justify-between">
