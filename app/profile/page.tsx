@@ -7,6 +7,7 @@ import PixelIcon from '@/components/profile/PixelIcon'
 import SlamCard from '@/components/profile/SlamCard'
 import Toolbox from '@/components/profile/Toolbox'
 import SocialLinks, { type SocialKey } from '@/components/profile/SocialLinks'
+import { getLatestTools } from '@/components/kendamaTools/tools'
 import { FORK_ICON, STAR_ICON } from '@/components/profile/pixelIcons'
 
 interface GitHubUser {
@@ -54,10 +55,7 @@ const LANGUAGE_COLORS: Record<string, string> = {
   Shell: '#89e051',
 }
 
-const KENDAMA_TOOLS = [
-  { title: '2026 TKO', href: '/kendamaTools/2026TKO', description: '2026 TKO 指定賽練習' },
-  { title: '2025 South Jam', href: '/kendamaTools/2025SouthJam', description: '2025南方指定賽練習' },
-]
+const LATEST_TOOLS = getLatestTools(4)
 
 const ProfileHomePage = () => {
   const [user, setUser] = useState<GitHubUser | null>(null)
@@ -69,7 +67,7 @@ const ProfileHomePage = () => {
       try {
         const [userRes, reposRes] = await Promise.all([
           fetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
-          fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=6`),
+          fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=4`),
         ])
         if (userRes.ok) setUser(await userRes.json())
         if (reposRes.ok) setRepos(await reposRes.json())
@@ -118,6 +116,25 @@ const ProfileHomePage = () => {
         </div>
       </section>
 
+      {/* Kendama Tools Section */}
+      <section className="mt-16">
+        <h2 className="px-title">劍玉工具</h2>
+
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+          {LATEST_TOOLS.map((tool, i) => (
+            <SlamCard key={tool.href} from="bottom" delay={i * 0.12}>
+              <Toolbox href={tool.href} title={tool.title} description={tool.description} />
+            </SlamCard>
+          ))}
+        </div>
+
+        <div className="mt-8 text-center">
+          <Link href="/kendamaTools" className="px-btn px-panel px-hover">
+            查看全部工具 <span aria-hidden="true">&gt;</span>
+          </Link>
+        </div>
+      </section>
+
       {/* Projects Section */}
       <section className="mt-16">
         <h2 className="px-title">近期專案</h2>
@@ -163,25 +180,6 @@ const ProfileHomePage = () => {
             ))}
           </div>
         )}
-      </section>
-
-      {/* Kendama Tools Section */}
-      <section className="mt-16">
-        <h2 className="px-title">劍玉工具</h2>
-
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-          {KENDAMA_TOOLS.map((tool, i) => (
-            <SlamCard key={tool.href} from="bottom" delay={i * 0.12}>
-              <Toolbox {...tool} />
-            </SlamCard>
-          ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link href="/kendamaTools" className="px-btn px-panel px-hover">
-            查看全部工具 <span aria-hidden="true">&gt;</span>
-          </Link>
-        </div>
       </section>
 
       {/* Social Links Section */}
