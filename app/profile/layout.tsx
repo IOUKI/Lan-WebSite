@@ -43,7 +43,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
         <main className="px-4 sm:px-6 lg:px-8">
           {children}
         </main>
-        <footer className="px-footer-wrap w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <footer id="px-footer-host" className="px-footer-wrap w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6 px-footer">
             <div className="flex flex-wrap justify-between items-center gap-2">
               <div>

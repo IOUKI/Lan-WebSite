@@ -233,7 +233,7 @@
   min-height: calc(100vh - var(--px-tail)); min-height: calc(100svh - var(--px-tail)); min-height: calc(100dvh - var(--px-tail));
   padding-bottom: 1rem;
 }
-.px-footer-wrap { padding-bottom: 112px; }
+.px-footer-wrap { padding-bottom: 112px; position: relative; }
 .px-header { pointer-events: none; }
 .px-header nav { pointer-events: auto; }
 .px-header .hs-collapse { background: transparent; }
@@ -258,3 +258,11 @@
   50% { transform: translate(-50%, 8px); }
 }
 @media (prefers-reduced-motion: reduce) { .px-scrolldown { animation: none; } }
+
+/* Back-to-top: sits on the sand inside the footer's 112px bottom padding */
+.px-scrolldown.px-backtop { bottom: 2.25rem; z-index: 20; animation-name: px-hop-up; }
+@keyframes px-hop-up {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -8px); }
+}
+@media (prefers-reduced-motion: reduce) { .px-scrolldown.px-backtop { animation: none; } }

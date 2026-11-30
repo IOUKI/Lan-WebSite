@@ -5,6 +5,7 @@ import Link from 'next/link'
 import PixelWaves from '@/components/profile/PixelWaves'
 import PixelIcon from '@/components/profile/PixelIcon'
 import ScrollDown from '@/components/profile/ScrollDown'
+import BackToTop from '@/components/profile/BackToTop'
 import SlamCard from '@/components/profile/SlamCard'
 import Toolbox from '@/components/profile/Toolbox'
 import SocialLinks, { type SocialKey } from '@/components/profile/SocialLinks'
@@ -197,6 +198,7 @@ const ProfileHomePage = () => {
         <SocialLinks links={SOCIAL_LINKS} />
         </div>
       </section>
+      <BackToTop />
     </div>
   )
 }
