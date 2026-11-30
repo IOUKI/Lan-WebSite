@@ -9,7 +9,9 @@ import BackToTop from '@/components/profile/BackToTop'
 import SectionPager from '@/components/profile/SectionPager'
 import SlamCard from '@/components/profile/SlamCard'
 import Toolbox from '@/components/profile/Toolbox'
-import SocialLinks, { type SocialKey } from '@/components/profile/SocialLinks'
+import SocialLinks from '@/components/profile/SocialLinks'
+import { GITHUB_USERNAME, SOCIAL_LINKS } from '@/components/profile/socialLinks'
+import { SECTION_IDS, scrollToSection } from '@/components/profile/sectionPager'
 import { getLatestTools } from '@/components/kendamaTools/tools'
 import { FORK_ICON, STAR_ICON } from '@/components/profile/pixelIcons'
 
@@ -34,15 +36,6 @@ interface GitHubRepo {
   forks_count: number
   topics: string[]
 }
-
-const GITHUB_USERNAME = 'IOUKI'
-
-const SOCIAL_LINKS: { key: SocialKey; url: string; label: string }[] = [
-  { key: 'github', url: `https://github.com/${GITHUB_USERNAME}`, label: 'GitHub' },
-  { key: 'instagram', url: 'https://www.instagram.com/lan_bluendama/', label: 'Instagram' },
-  { key: 'linkedin', url: 'https://tw.linkedin.com/in/%E7%A8%8B%E5%87%B1-%E5%BC%B5-9b971a28b', label: 'LinkedIn' },
-  { key: 'email', url: 'mailto:quw112233456@gmail.com', label: 'Email' },
-]
 
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: '#3178c6',
@@ -81,6 +74,24 @@ const ProfileHomePage = () => {
       }
     }
     fetchGitHub()
+  }, [])
+
+  // Hash navigation (#hero|#tools|#projects|#social): initial load + hashchange.
+  useEffect(() => {
+    const goToHash = () => {
+      const id = window.location.hash.slice(1)
+      if (!(SECTION_IDS as readonly string[]).includes(id)) return
+      const el = document.getElementById(id)
+      if (!el) return
+      scrollToSection(el) // helper already uses instant scroll under reduced-motion
+    }
+    // wait a frame so layout (section heights) is settled before measuring
+    const raf = requestAnimationFrame(goToHash)
+    window.addEventListener('hashchange', goToHash)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('hashchange', goToHash)
+    }
   }, [])
 
   return (

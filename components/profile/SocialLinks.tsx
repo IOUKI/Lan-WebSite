@@ -1,21 +1,6 @@
 import React from 'react'
 import PixelIcon from './PixelIcon'
-import { EMAIL_ICON, GITHUB_ICON, INSTAGRAM_ICON, LINKEDIN_ICON } from './pixelIcons'
-
-export type SocialKey = 'github' | 'instagram' | 'linkedin' | 'email'
-
-interface SocialItem {
-  key: SocialKey
-  url: string
-  label: string
-}
-
-const ICONS: Record<SocialKey, string[]> = {
-  github: GITHUB_ICON,
-  instagram: INSTAGRAM_ICON,
-  linkedin: LINKEDIN_ICON,
-  email: EMAIL_ICON,
-}
+import { SOCIAL_ICONS as ICONS, type SocialItem } from './socialLinks'
 
 /** Box-less pixel icons with a stepped idle wobble. */
 const SocialLinks = ({ links }: { links: SocialItem[] }) => (

@@ -35,6 +35,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
                 <Link href="/profile" scroll={false} className="font-medium focus:outline-none px-navlink">首頁</Link>
                 <Link href="/games" scroll={false} className="font-medium focus:outline-none px-navlink">遊戲</Link>
                 <Link href="/kendamaTools" scroll={false} className="font-medium focus:outline-none px-navlink">劍玉</Link>
+                <Link href="/links" className="font-medium focus:outline-none px-navlink">連結</Link>
                 <div><ThemeSwitcher /></div>
               </div>
             </div>
