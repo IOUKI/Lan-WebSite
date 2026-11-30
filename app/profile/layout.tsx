@@ -17,9 +17,9 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
   return (
     <div id="px-shake-root" className={`${pixelFont.variable} profile-pixel`} style={{ fontFamily: "var(--font-pixel), ui-monospace, monospace" }}>
       <UnderwaterScene />
-      <div className="relative z-10 max-w-[50rem] flex flex-col mx-auto size-full pb-44">
-        <header className="mb-auto flex flex-wrap sm:justify-start sm:flex-nowrap z-50 w-full text-sm py-4">
-          <nav className="w-full px-4 sm:flex sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-[50rem] flex flex-col mx-auto size-full">
+        <header className="px-header fixed top-0 inset-x-0 z-50 text-sm py-4">
+          <nav className="max-w-[50rem] mx-auto w-full px-4 sm:flex sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <div className="flex items-center justify-between">
               <Link href="/profile" scroll={false} className="flex-none text-xl font-semibold focus:outline-none focus:opacity-80">Lan</Link>
               <div className="sm:hidden">
@@ -40,10 +40,10 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
             </div>
           </nav>
         </header>
-        <main className="min-h-[80vh] px-4 sm:px-6 lg:px-8">
+        <main className="px-4 sm:px-6 lg:px-8">
           {children}
         </main>
-        <footer className="w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <footer className="px-footer-wrap w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6 px-footer">
             <div className="flex flex-wrap justify-between items-center gap-2">
               <div>

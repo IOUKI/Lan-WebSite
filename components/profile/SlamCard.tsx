@@ -27,7 +27,7 @@ const SlamCard = ({ from, delay = 0, className, children }: SlamCardProps) => {
   const fired = useRef(false)
   const reduce = useReducedMotion()
   // Observe the untransformed wrapper: the moving card starts outside the viewport.
-  const inView = useInView(outer, { once: true, margin: '0px 0px -40% 0px' })
+  const inView = useInView(outer, { once: true, margin: '0px 0px -20% 0px' })
 
   const onLand = () => {
     if (!inView || fired.current || reduce) return

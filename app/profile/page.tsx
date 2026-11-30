@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import PixelWaves from '@/components/profile/PixelWaves'
 import PixelIcon from '@/components/profile/PixelIcon'
+import ScrollDown from '@/components/profile/ScrollDown'
 import SlamCard from '@/components/profile/SlamCard'
 import Toolbox from '@/components/profile/Toolbox'
 import SocialLinks, { type SocialKey } from '@/components/profile/SocialLinks'
@@ -83,7 +84,7 @@ const ProfileHomePage = () => {
   return (
     <div className="relative">
       {/* Hero Section */}
-      <section className="px-hero-bleed overflow-hidden">
+      <section id="hero" className="px-hero-bleed px-section overflow-hidden">
         <PixelWaves className="px-waves" />
         <div className="px-hero-content">
           <div className="px-avatar px-panel">
@@ -114,10 +115,12 @@ const ProfileHomePage = () => {
             </div>
           )}
         </div>
+        <ScrollDown targetId="tools" label="捲動到劍玉工具" />
       </section>
 
       {/* Kendama Tools Section */}
-      <section className="mt-16">
+      <section id="tools" className="px-section">
+        <div className="px-section-body">
         <h2 className="px-title">劍玉工具</h2>
 
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
@@ -133,10 +136,13 @@ const ProfileHomePage = () => {
             查看全部工具 <span aria-hidden="true">&gt;</span>
           </Link>
         </div>
+        </div>
+        <ScrollDown targetId="projects" label="捲動到近期專案" />
       </section>
 
       {/* Projects Section */}
-      <section className="mt-16">
+      <section id="projects" className="px-section">
+        <div className="px-section-body">
         <h2 className="px-title">近期專案</h2>
 
         {loading ? (
@@ -180,12 +186,16 @@ const ProfileHomePage = () => {
             ))}
           </div>
         )}
+        </div>
+        <ScrollDown targetId="social" label="捲動到社群連結" />
       </section>
 
       {/* Social Links Section */}
-      <section className="mt-16 mb-12">
+      <section id="social" className="px-section px-section-last">
+        <div className="px-section-body">
         <h2 className="px-title">社群連結</h2>
         <SocialLinks links={SOCIAL_LINKS} />
+        </div>
       </section>
     </div>
   )
