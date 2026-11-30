@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { scrollToPageTop } from './sectionPager'
 
 /** Pixel-art "back to top" button, portalled into the profile footer (sits on the seabed). */
 const BackToTop = () => {
@@ -12,8 +13,7 @@ const BackToTop = () => {
   }, [])
 
   const go = () => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+    scrollToPageTop()
   }
 
   if (!host) return null

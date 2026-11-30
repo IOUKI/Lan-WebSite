@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { scrollToSection } from './sectionPager'
 
 interface ScrollDownProps {
   targetId: string
@@ -12,8 +13,7 @@ const ScrollDown = ({ targetId, label }: ScrollDownProps) => {
   const go = () => {
     const el = document.getElementById(targetId)
     if (!el) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    scrollToSection(el)
   }
 
   return (
