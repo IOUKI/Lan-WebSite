@@ -34,7 +34,7 @@ const LinksPage = () => {
 
         <ul className="mt-10 flex w-full flex-col gap-6">
           <li>
-            <Link href="/profile#tools" className={btnClass}>
+            <Link href="/kendamaTools" className={btnClass}>
               <span aria-hidden="true">▶</span>
               <span>劍玉工具</span>
             </Link>
